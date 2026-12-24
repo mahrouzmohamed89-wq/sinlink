@@ -220,10 +220,27 @@ function ClinicLocationPicker({ language = "fr", value = null, onChange }) {
       },
       (err) => {
         if (!aliveRef.current) return;
-        setStatus("error");
-        setMessage(err && err.code === 1 ? t.geoDenied : t.geoError);
+        // Fallback: approximate location via IP (no permission needed)
+        fetch("https://ipapi.co/json/")
+          .then((r) => r.json())
+          .then((d) => {
+            if (aliveRef.current && d && d.latitude && d.longitude) {
+              pick(
+                { lat: Number(d.latitude), lng: Number(d.longitude) },
+                { fly: true, zoom: 12, msg: t.saved }
+              );
+            } else {
+              setStatus("error");
+              setMessage(err && err.code === 1 ? t.geoDenied : t.geoError);
+            }
+          })
+          .catch(() => {
+            if (!aliveRef.current) return;
+            setStatus("error");
+            setMessage(err && err.code === 1 ? t.geoDenied : t.geoError);
+          });
       },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
+      { enableHighAccuracy: false, timeout: 20000, maximumAge: 300000 }
     );
   }, [pick, t.geoDenied, t.geoError, t.geoUnsupported, t.locatingMsg, t.saved]);
 

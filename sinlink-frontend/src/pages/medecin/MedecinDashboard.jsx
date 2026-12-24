@@ -1923,26 +1923,6 @@ function MedecinDashboard() {
       return;
     }
 
-    // =========================================================
-    // OBLIGER LA VALIDATION IA AVANT L'ENREGISTREMENT
-    // =========================================================
-
-    if (!aiResult || aiResult.valide !== true) {
-      setOrdonnanceError(
-        "Veuillez vérifier l'ordonnance avec l'IA et corriger les problèmes avant de l'enregistrer."
-      );
-      return;
-    }
-    if (
-      !availabilityResult ||
-      !availabilityResult.resultats ||
-      availabilityResult.resultats.length === 0
-    ) {
-      setOrdonnanceError(
-        "Veuillez vérifier la disponibilité des médicaments avant de l'enregistrer."
-      );
-      return;
-    }
     setOrdonnanceSaving(true);
 
     try {

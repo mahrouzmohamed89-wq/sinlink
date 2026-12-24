@@ -1,7 +1,7 @@
 import { useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import Map3D from "../components/Map3D";
 import {
   Heart, Stethoscope, Pill, Calendar, MapPin, Shield, Users, Mail, Phone, Send, Sparkles, ArrowRight, CheckCircle2,
 } from "lucide-react";
@@ -311,25 +311,13 @@ export default function About() {
             <p className="ab-section-desc">{t.map.desc}</p>
           </div>
           <div className="ab-glass ab-map-wrap">
-            <MapContainer
+            <Map3D
               center={[TIARET.lat, TIARET.lng]}
               zoom={13}
-              scrollWheelZoom={false}
-              dragging={false}
-              touchZoom={false}
-              doubleClickZoom={false}
-              zoomControl={false}
-              className="ab-map"
-            >
-              <TileLayer
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                attribution='&copy; OpenStreetMap'
-                maxZoom={19}
-              />
-              <Marker position={[TIARET.lat, TIARET.lng]} icon={tiaretIcon}>
-                <Popup>{t.map.popup}</Popup>
-              </Marker>
-            </MapContainer>
+              height={360}
+              marker={[TIARET.lat, TIARET.lng]}
+              markerHtml={"<div style='font-size:22px'>📍</div>"}
+            />
           </div>
         </section>
 

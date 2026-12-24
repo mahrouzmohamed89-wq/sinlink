@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import Map3D from "./Map3D";
 import {
   MapContainer,
   TileLayer,
@@ -308,38 +309,14 @@ function ClinicLocationPicker({ language = "fr", value = null, onChange }) {
       </div>
 
       <div className="clp-map">
-        <MapContainer
+        <Map3D
           center={[center.lat, center.lng]}
           zoom={position ? 15 : 12}
-          scrollWheelZoom
-          className="clp-leaflet"
-        >
-          <TileLayer
-            key={tileIdx}
-            url={source.url}
-            attribution={source.options.attribution}
-            maxZoom={source.options.maxZoom}
-            subdomains={source.options.subdomains || "abc"}
-            eventHandlers={{ tileerror: handleTileError }}
-          />
-          <MapResize />
-          <MapClickHandler onPick={(pos) => pick(pos, { fly: false, msg: t.chosen })} />
-          <MapFocus target={focus} />
-
-          {position && (
-            <Marker
-              position={[position.lat, position.lng]}
-              icon={clinicIcon}
-              draggable
-              eventHandlers={{
-                dragend: (e) => {
-                  const ll = e.target.getLatLng();
-                  pick(ll, { fly: false, msg: t.chosen });
-                },
-              }}
-            />
-          )}
-        </MapContainer>
+          height={360}
+          marker={position ? [position.lat, position.lng] : null}
+          markerHtml={"<div style='font-size:22px'>🏥</div>"}
+          onMapClick={(pos) => pick({ lat: pos[0], lng: pos[1] }, { fly: false, msg: t.chosen })}
+        />
 
         <div className="clp-map-hint">
           <MapPin size={14} />

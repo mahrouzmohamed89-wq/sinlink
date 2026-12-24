@@ -138,10 +138,12 @@ Route::post(
     [PatientRegisterController::class, 'register']
 );
 
-Route::get('/debug-cors', function () {
+Route::get('/debug-cors', function (Illuminate\Http\Request $request) {
     return response()->json([
         'origins' => config('cors.allowed_origins'),
         'paths' => config('cors.paths'),
+        'origin' => $request->header('Origin'),
+        'host' => $request->getHost(),
     ]);
 });
 

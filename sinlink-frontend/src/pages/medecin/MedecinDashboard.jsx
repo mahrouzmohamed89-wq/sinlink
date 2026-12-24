@@ -9,6 +9,7 @@ import {
 } from "react-leaflet";
 
 import "leaflet/dist/leaflet.css";
+import Map3D from "../../components/Map3D";
 
 import {
   LayoutDashboard,
@@ -3429,25 +3430,14 @@ function MedecinDashboard() {
                 position: "relative",
               }}
             >
-              <MapContainer
-                center={[28.0339, 1.6596]}
-                zoom={5}
-                style={{ height: "100%", width: "100%" }}
-              >
-                <TileLayer
-                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                  url="https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png"
-                  maxZoom={19}
-                />
-                <ClinicMapSearch onLocationSelect={setClinicPosition} />
-                <ClinicMapClickHandler onLocationSelect={setClinicPosition} />
-
-                {clinicPosition && (
-                  <Marker
-                    position={[clinicPosition.latitude, clinicPosition.longitude]}
-                  />
-                )}
-              </MapContainer>
+              <Map3D
+                center={[clinicPosition ? clinicPosition.latitude : 28.0339, clinicPosition ? clinicPosition.longitude : 1.6596]}
+                zoom={clinicPosition ? 15 : 5}
+                height={420}
+                marker={clinicPosition ? [clinicPosition.latitude, clinicPosition.longitude] : null}
+                markerHtml={"<div style='font-size:22px'>🏥</div>"}
+                onMapClick={(pos) => setClinicPosition({ latitude: pos[0], longitude: pos[1] })}
+              />
             </div>
 
             {clinicPosition && (

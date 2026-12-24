@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export default function Map3D({ center = [35.3713, 1.3217], zoom = 15, height = 360, onMapClick, marker, markerHtml }) {
+export default function Map3D({ center = [35.3713, 1.3217], zoom = 15, height = 360, onMapClick, marker, markerHtml, target }) {
   const idRef = useRef("map3d-" + Math.random().toString(36).slice(2, 10));
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -39,6 +39,14 @@ export default function Map3D({ center = [35.3713, 1.3217], zoom = 15, height = 
       markerRef.current = null;
     };
   }, []);
+
+  // fly to target
+  useEffect(() => {
+    if (!mapRef.current || !target) return;
+    try {
+      mapRef.current.flyTo(target, target[2] || zoom);
+    } catch (e) {}
+  }, [target]);
 
   // update marker position
   useEffect(() => {

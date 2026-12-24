@@ -28,6 +28,8 @@ return [
       'https://localhost:5173',
       'http://127.0.0.1:5173',
       'http://localhost:5173',
+      'https://sinlink.onrender.com',
+      'https://sinlink-frontend.onrender.com',
 ],
 
     'allowed_origins_patterns' => [],

@@ -42,7 +42,7 @@ import {
   Landmark,
 } from "lucide-react";
 
-import "./PharmacienDashboard.css";
+import "./Pharmaciendashboard.css";
 import API_URL, { STORAGE_URL } from "../../config/api";
 
 const FRONTEND_URL = window.location.origin;

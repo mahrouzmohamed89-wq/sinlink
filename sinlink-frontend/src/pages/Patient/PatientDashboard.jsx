@@ -2263,6 +2263,14 @@ const totalPrises = traitements.length;
                                     <Eye size={16} />
                                     {t.viewOrdonnance}
                                   </button>
+                                  <button
+                                    className="view-button"
+                                    onClick={() => fetchPharmaciesDisponibles(ordo.id)}
+                                    disabled={loadingPharmaciesDisponibles}
+                                  >
+                                    <Building2 size={16} />
+                                    {language === "ar" ? "إرسال إلى صيدلية" : "Envoyer à une pharmacie"}
+                                  </button>
                                 </div>
                               </td>
                             </tr>
@@ -2364,6 +2372,14 @@ const totalPrises = traitements.length;
             >
               <Eye size={16} />
               {t.viewOrdonnance}
+            </button>
+            <button
+              className="view-button"
+              onClick={() => fetchPharmaciesDisponibles(ordo.id)}
+              disabled={loadingPharmaciesDisponibles}
+            >
+              <Building2 size={16} />
+              {language === "ar" ? "إرسال إلى صيدلية" : "Envoyer à une pharmacie"}
             </button>
           </div>
         </td>

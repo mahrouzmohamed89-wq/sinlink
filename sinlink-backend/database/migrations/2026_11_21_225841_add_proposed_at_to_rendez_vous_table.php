@@ -6,23 +6,25 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
+        if (!Schema::hasTable('rendez_vous')) {
+            return;
+        }
+
         Schema::table('rendez_vous', function (Blueprint $table) {
-            //
+            if (!Schema::hasColumn('rendez_vous', 'proposed_at')) {
+                $table->timestamp('proposed_at')->nullable();
+            }
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::table('rendez_vous', function (Blueprint $table) {
-            //
-        });
+        if (Schema::hasTable('rendez_vous') && Schema::hasColumn('rendez_vous', 'proposed_at')) {
+            Schema::table('rendez_vous', function (Blueprint $table) {
+                $table->dropColumn('proposed_at');
+            });
+        }
     }
 };

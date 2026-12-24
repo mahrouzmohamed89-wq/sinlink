@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      (function () {
+        var path = location.pathname + location.search + location.hash;
+        if (path && path !== "/") {
+          window.location.replace("/?p=" + encodeURIComponent(path));
+        } else {
+          window.location.replace("/");
+        }
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

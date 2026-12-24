@@ -22,6 +22,20 @@
     <script src="/map3d/map3d.js"></script>
   </head>
   <body>
+    <script>
+      (function () {
+        try {
+          var params = new URLSearchParams(location.search);
+          var p = params.get("p");
+          if (p) {
+            params.delete("p");
+            var qs = params.toString();
+            var url = decodeURIComponent(p) + (qs ? "?" + qs : "");
+            history.replaceState(null, "", url);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

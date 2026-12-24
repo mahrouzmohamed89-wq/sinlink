@@ -138,15 +138,6 @@ Route::post(
     [PatientRegisterController::class, 'register']
 );
 
-Route::get('/debug-cors', function (Illuminate\Http\Request $request) {
-    $kernel = app(\Illuminate\Contracts\Http\Kernel::class);
-    return response()->json([
-        'origins' => config('cors.allowed_origins'),
-        'origin' => $request->header('Origin'),
-        'global_middleware' => $kernel->getMiddleware(),
-    ]);
-});
-
 
 // =========================================================
 // MEDECINS

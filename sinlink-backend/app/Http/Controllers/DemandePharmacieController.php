@@ -82,18 +82,21 @@ class DemandePharmacieController extends Controller
         'ordonnance_id' => $ordonnance->id,
         'statut' => 'EN_ATTENTE',
     ]);
-    Notification::create([
-    'user_id' => \App\Models\Pharmacien::where(
+    $pharmacienUserId = \App\Models\Pharmacien::where(
         'pharmacie_id',
         $validated['pharmacie_id']
-    )->value('user_id'),
+    )->value('user_id');
 
-    'titre' => 'Nouvelle demande',
-    'contenu' => 'Vous avez reçu une nouvelle demande d’ordonnance d’un patient.',
-    'type' => 'PHARMACIE',
-    'lu' => false,
-    'lien' => '/pharmacien/demandes-pharmacie',
-]);
+    if ($pharmacienUserId) {
+        Notification::create([
+            'user_id' => $pharmacienUserId,
+            'titre' => 'Nouvelle demande',
+            'contenu' => 'Vous avez reçu une nouvelle demande d’ordonnance d’un patient.',
+            'type' => 'PHARMACIE',
+            'lu' => false,
+            'lien' => '/pharmacien/demandes-pharmacie',
+        ]);
+    }
 
     return response()->json([
         'message' => 'Demande envoyée avec succès.',

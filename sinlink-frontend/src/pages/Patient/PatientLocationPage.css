@@ -1,0 +1,558 @@
+/* =====================================================================
+   Patient — Page "Ma localisation" (carte + géolocalisation)
+   ===================================================================== */
+
+.pl-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---- Head ---- */
+div.admin-container .pl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 22px !important;
+}
+.pl-head-text {
+  min-width: 0;
+}
+.pl-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #b8862d;
+}
+.pl-head h2 {
+  margin: 6px 0 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #083f3a;
+}
+.pl-head p {
+  margin: 5px 0 0;
+  font-size: 12.8px;
+  line-height: 1.55;
+  color: #315b56;
+  max-width: 640px;
+}
+
+/* ---- Buttons ---- */
+.pl-locate-btn,
+.pl-search button,
+.pl-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  cursor: pointer;
+  border-radius: 9999px;
+  font-family: inherit;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+.pl-locate-btn {
+  padding: 11px 18px;
+  font-size: 13px;
+  color: #fff;
+  background: linear-gradient(135deg, #0e7c6b, #075b55 60%, #083f3a);
+  box-shadow: 0 12px 24px -12px rgba(8, 63, 58, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.pl-locate-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -12px rgba(8, 63, 58, 0.85), 0 0 0 4px rgba(14, 124, 107, 0.15);
+}
+.pl-locate-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+/* ---- Grid ---- */
+.pl-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+/* ---- Map card ---- */
+div.admin-container .pl-map-card {
+  padding: 14px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pl-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pl-search {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 12px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(201, 157, 69, 0.35);
+  box-shadow: inset 0 1px 2px rgba(8, 63, 58, 0.05);
+}
+[dir="rtl"] .pl-search {
+  padding: 4px 12px 4px 4px;
+}
+.pl-search > svg {
+  color: #b8862d;
+  flex-shrink: 0;
+}
+.pl-search input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  color: #083f3a;
+}
+.pl-search input::placeholder {
+  color: rgba(49, 91, 86, 0.55);
+}
+.pl-search button {
+  padding: 8px 14px;
+  font-size: 12.5px;
+  color: #fff;
+  background: linear-gradient(135deg, #b8862d, #c99d45);
+  box-shadow: 0 8px 16px -10px rgba(184, 134, 45, 0.8);
+}
+.pl-search button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.pl-search button:disabled {
+  opacity: 0.6;
+}
+.pl-icon-btn {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid rgba(201, 157, 69, 0.4);
+  background: rgba(255, 255, 255, 0.75);
+  color: #0e3f3b;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.pl-icon-btn:hover {
+  background: #fff;
+  transform: rotate(45deg);
+}
+
+.pl-map {
+  position: relative;
+  width: 100%;
+  height: 480px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(201, 157, 69, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  background: #eef4f1;
+  z-index: 1;
+}
+.pl-leaflet {
+  width: 100%;
+  height: 100%;
+  font-family: inherit;
+}
+.pl-map-hint {
+  position: absolute;
+  z-index: 500;
+  inset-inline-start: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 24px);
+  padding: 7px 12px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #083f3a;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 24px -14px rgba(8, 63, 58, 0.5);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
+}
+.pl-map-hint svg {
+  color: #b8862d;
+  flex-shrink: 0;
+}
+
+/* Leaflet tweaks */
+.pl-map .leaflet-container {
+  background: #eef4f1;
+  font-family: inherit;
+}
+.pl-map .leaflet-control-zoom {
+  border: none !important;
+  box-shadow: 0 10px 24px -14px rgba(8, 63, 58, 0.5) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+.pl-map .leaflet-control-zoom a {
+  width: 34px !important;
+  height: 34px !important;
+  line-height: 34px !important;
+  color: #083f3a !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(201, 157, 69, 0.25) !important;
+  font-weight: 700;
+}
+.pl-map .leaflet-control-zoom a:hover {
+  background: #fff !important;
+  color: #b8862d !important;
+}
+.pl-map .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.75) !important;
+  font-size: 10px !important;
+  border-start-start-radius: 8px;
+}
+.pl-map .leaflet-popup-content-wrapper {
+  border-radius: 16px !important;
+  box-shadow: 0 18px 40px -20px rgba(8, 63, 58, 0.55) !important;
+  border: 1px solid rgba(201, 157, 69, 0.35);
+  font-family: inherit;
+}
+.pl-map .leaflet-popup-content {
+  margin: 12px 14px !important;
+  font-size: 12.5px !important;
+  line-height: 1.5;
+  color: #163f3b;
+}
+.pl-map .leaflet-popup-content strong {
+  color: #083f3a;
+  font-size: 13px;
+}
+
+/* ---- Marqueurs ---- */
+.pl-marker {
+  background: transparent;
+  border: none;
+}
+.pl-marker-me {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: #fff;
+  background: linear-gradient(135deg, #0e7c6b, #083f3a);
+  border: 2.5px solid #fff;
+  box-shadow: 0 10px 22px -8px rgba(8, 63, 58, 0.8);
+}
+.pl-marker-pulse {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 9999px;
+  background: rgba(14, 124, 107, 0.5);
+  animation: pl-ping 2s ease-out infinite;
+}
+@keyframes pl-ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(2.6); opacity: 0; }
+}
+.pl-marker-pin {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px 9999px 9999px 4px;
+  transform-origin: center;
+  color: #083f3a;
+  background: linear-gradient(135deg, #f3d58a, #c99d45);
+  border: 2px solid #fff;
+  box-shadow: 0 10px 20px -8px rgba(184, 134, 45, 0.85);
+  rotate: -45deg;
+}
+.pl-marker-pin svg {
+  rotate: 45deg;
+}
+
+/* ---- Side cards ---- */
+.pl-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+div.admin-container .pl-info-card {
+  padding: 18px 18px 16px !important;
+}
+.pl-info-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #083f3a;
+}
+.pl-info-card h3 svg {
+  color: #b8862d;
+}
+.pl-muted {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #315b56;
+}
+.pl-coords {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.pl-coords > div {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(201, 157, 69, 0.28);
+}
+.pl-coords span,
+.pl-address span {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b8862d;
+}
+.pl-coords strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #083f3a;
+  direction: ltr;
+}
+.pl-address {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(201, 157, 69, 0.28);
+  margin-bottom: 12px;
+}
+.pl-address strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #163f3b;
+}
+.pl-link-btn {
+  padding: 9px 14px;
+  font-size: 12.5px;
+  color: #0e3f3b;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(201, 157, 69, 0.5);
+  text-decoration: none;
+  box-shadow: 0 8px 18px -12px rgba(184, 134, 45, 0.7);
+}
+.pl-link-btn:hover {
+  transform: translateY(-1px);
+  background: #fff;
+  box-shadow: 0 12px 22px -12px rgba(184, 134, 45, 0.85);
+}
+
+.pl-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 13px;
+  border-radius: 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(201, 157, 69, 0.3);
+  color: #163f3b;
+}
+.pl-status svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #b8862d;
+}
+.pl-status.is-ok {
+  background: rgba(209, 250, 229, 0.72);
+  border-color: rgba(5, 150, 105, 0.3);
+  color: #065f46;
+}
+.pl-status.is-ok svg {
+  color: #059669;
+}
+.pl-status.is-err {
+  background: rgba(254, 226, 226, 0.72);
+  border-color: rgba(220, 38, 38, 0.25);
+  color: #991b1b;
+}
+.pl-status.is-err svg {
+  color: #dc2626;
+}
+.pl-spin {
+  animation: pl-spin 1.2s linear infinite;
+}
+@keyframes pl-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---- Nearby pharmacy list ---- */
+.pl-pharm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.pl-pharm-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(201, 157, 69, 0.24);
+  transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+.pl-pharm-list li:hover {
+  background: #fff;
+  border-color: rgba(201, 157, 69, 0.6);
+  transform: translateY(-1px);
+}
+.pl-pharm-main {
+  min-width: 0;
+}
+.pl-pharm-main strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: #083f3a;
+}
+.pl-pharm-main span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: #315b56;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+}
+.pl-pharm-main em {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #075b55;
+  background: rgba(14, 124, 107, 0.12);
+  border: 1px solid rgba(14, 124, 107, 0.2);
+}
+.pl-pharm-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.pl-pharm-actions button,
+.pl-pharm-actions a {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: #083f3a;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(201, 157, 69, 0.4);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.pl-pharm-actions button:hover,
+.pl-pharm-actions a:hover {
+  color: #fff;
+  background: linear-gradient(135deg, #0e7c6b, #075b55);
+  border-color: transparent;
+  transform: translateY(-1px);
+}
+
+/* ---- Mobile ---- */
+@media (max-width: 640px) {
+  .pl-map {
+    height: 340px;
+  }
+  div.admin-container .pl-head {
+    padding: 14px 16px !important;
+  }
+  .pl-head h2 {
+    font-size: 18px;
+  }
+  .pl-locate-btn {
+    width: 100%;
+  }
+  .pl-search button {
+    padding: 8px 10px;
+    font-size: 11.5px;
+  }
+  .pl-pharm-main span {
+    max-width: 150px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .pl-grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .pl-map {
+    height: 520px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-marker-pulse,
+  .pl-spin {
+    animation: none !important;
+  }
+}

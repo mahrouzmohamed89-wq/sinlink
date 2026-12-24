@@ -19,7 +19,7 @@ return new class extends Migration
               ->restrictOnDelete();
 
         $table->foreignId('patient_id')
-              ->constrained('patients', 'user_id')
+              ->constrained('patients')
               ->restrictOnDelete();
 
         $table->string('code_ordonnance')->unique();

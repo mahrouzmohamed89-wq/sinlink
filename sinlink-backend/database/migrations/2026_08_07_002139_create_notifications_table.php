@@ -19,13 +19,7 @@ return new class extends Migration
 
         $table->text('contenu');
 
-        $table->enum('type', [
-            'ORDONNANCE',
-            'MESSAGE',
-            'DEMANDE_CONVERSATION',
-            'PHARMACIE',
-            'SYSTEME'
-        ]);
+        $table->string('type');
 
         $table->boolean('lu')->default(false);
 

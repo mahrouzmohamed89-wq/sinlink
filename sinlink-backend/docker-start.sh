@@ -18,4 +18,9 @@ php artisan storage:link >/dev/null 2>&1 || true
 # Run migrations on the persistent disk.
 php artisan migrate --force
 
+# Seed demo data only once (on first deploy / empty database).
+if [ ! -f storage/.seeded ]; then
+  php artisan db:seed --class=DonneesDemoSeeder --force && touch storage/.seeded
+fi
+
 exec php artisan serve --host=0.0.0.0 --port="${PORT:-10000}"

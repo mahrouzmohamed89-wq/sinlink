@@ -15,6 +15,7 @@ return new class extends Migration
         $table->id();
 
         $table->foreignId('ordonnance_id')
+              ->nullable()
               ->constrained('ordonnances')
               ->cascadeOnDelete();
 
@@ -26,11 +27,15 @@ return new class extends Migration
               ->constrained('users')
               ->cascadeOnDelete();
 
+        $table->text('motif')->nullable();
+
         $table->enum('statut', [
             'EN_ATTENTE',
             'ACCEPTEE',
             'REFUSEE'
         ])->default('EN_ATTENTE');
+
+        $table->unsignedBigInteger('conversation_id')->nullable();
 
         $table->timestamps();
     });

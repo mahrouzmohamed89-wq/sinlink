@@ -52,7 +52,7 @@ services:
         sync: false
 
   - type: web
-    name: sinlink-frontend
+    name: sinlink
     runtime: static
     plan: free
     rootDir: sinlink-frontend

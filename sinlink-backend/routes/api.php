@@ -20,6 +20,7 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\DemandePharmacieController;
 use App\Http\Controllers\PharmacieRecommendationController;
 use App\Http\Controllers\TraitementController;
+use App\Http\Controllers\AiController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\BonDelivranceController;
 use App\Http\Controllers\RendezVousController;

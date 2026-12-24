@@ -385,6 +385,24 @@ class DonneesDemoSeeder extends Seeder
             );
         }
 
+        // Stock pour la pharmacie de test (compte testpharmacien)
+        $pharmacieTest = Pharmacie::where('telephone', '0550999010')->first();
+        if ($pharmacieTest) {
+            foreach ($stockPharmacie1 as [$medicament, $quantite, $seuil, $prix]) {
+                Stock::updateOrCreate(
+                    [
+                        'pharmacie_id' => $pharmacieTest->id,
+                        'medicament_id' => $medicament->id,
+                    ],
+                    [
+                        'quantite' => $quantite,
+                        'seuil_minimum' => $seuil,
+                        'prix' => $prix,
+                    ]
+                );
+            }
+        }
+
         /* =========================================================
            ORDONNANCES
         ========================================================= */

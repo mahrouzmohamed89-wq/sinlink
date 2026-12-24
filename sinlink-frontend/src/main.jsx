@@ -10,6 +10,11 @@ import './styles/sinlink-glass.css'
 axios.defaults.withCredentials = true
 axios.defaults.withXSRFToken = true
 
+const __token = sessionStorage.getItem("token") || localStorage.getItem("token")
+if (__token) {
+  axios.defaults.headers.common["Authorization"] = `Bearer ${__token}`
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />

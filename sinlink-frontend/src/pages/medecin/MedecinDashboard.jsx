@@ -1234,7 +1234,7 @@ function MedecinDashboard() {
     setChatInput("");
 
     try {
-      console.log("MEDECIN USER:", JSON.parse(sessionStorage.getItem("user")));
+      console.log("MEDECIN USER:", JSON.parse(sessionStorage.getItem("user") || localStorage.getItem("user")));
       console.log("MEDECIN PROFILE:", medecinProfile);
 
       await axios.post(
@@ -2368,8 +2368,11 @@ function MedecinDashboard() {
                 className="sidebar-item logout"
                 onClick={() => {
                   sessionStorage.removeItem("token");
+      localStorage.removeItem("token");
                   sessionStorage.removeItem("user");
+      localStorage.removeItem("user");
                   sessionStorage.removeItem("role");
+      localStorage.removeItem("role");
                   window.location.href = "/login";
                 }}
               >

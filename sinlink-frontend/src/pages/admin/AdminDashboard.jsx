@@ -2119,8 +2119,11 @@ return (
            onClick={() => {
 
   sessionStorage.removeItem("token");
+      localStorage.removeItem("token");
   sessionStorage.removeItem("user");
+      localStorage.removeItem("user");
   sessionStorage.removeItem("role");
+      localStorage.removeItem("role");
 
   window.location.href = "/login";
 }}

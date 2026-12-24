@@ -270,8 +270,11 @@ function Login() {
       const role = String(user.role || "").trim().toUpperCase()
 
       sessionStorage.setItem("user", JSON.stringify(user))
-      sessionStorage.removeItem("token")
+      sessionStorage.setItem("token", token)
       sessionStorage.setItem("role", role)
+      localStorage.setItem("user", JSON.stringify(user))
+      localStorage.setItem("token", token)
+      localStorage.setItem("role", role)
 
       delete axios.defaults.headers.common["Authorization"]
       axios.defaults.headers.common["Accept"] = "application/json"

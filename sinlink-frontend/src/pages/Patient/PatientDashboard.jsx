@@ -1089,7 +1089,7 @@ const openChat = async (chat) => {
       }))
     );
 
-  const currentUser = JSON.parse(sessionStorage.getItem("user"));
+  const currentUser = JSON.parse(sessionStorage.getItem("user") || localStorage.getItem("user"));
 
     const formattedMessages = messages.map((msg) => ({
       ...msg,
@@ -2007,8 +2007,11 @@ const totalPrises = traitements.length;
                 className="sidebar-item logout"
                onClick={() => {
   sessionStorage.removeItem("token");
+      localStorage.removeItem("token");
   sessionStorage.removeItem("user");
+      localStorage.removeItem("user");
   sessionStorage.removeItem("role");
+      localStorage.removeItem("role");
   window.location.href = "/login";
 }}
               >
@@ -3780,7 +3783,7 @@ selectedOrdonnance.lignes.length > 0 ? (
                 </div>
               ) : (
     chatMessages.map((msg) => {
- const currentUser = JSON.parse(sessionStorage.getItem("user"));
+ const currentUser = JSON.parse(sessionStorage.getItem("user") || localStorage.getItem("user"));
 const isMine =
   Number(msg.expediteur_id) === Number(currentUser?.id);
 

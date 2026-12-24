@@ -101,6 +101,7 @@ const [patient, setPatient] = useState(null);
   const [showMapModal, setShowMapModal] = useState(false);
   const [mapModalData, setMapModalData] = useState(null);
   const [selectedOrdonnance, setSelectedOrdonnance] = useState(null);
+  const [ordonnanceForPharmacie, setOrdonnanceForPharmacie] = useState(null);
   const [showRecommendationModal, setShowRecommendationModal] = useState(false);
   const [showMessageRequestModal, setShowMessageRequestModal] = useState(false);
   const [messageRequestTarget, setMessageRequestTarget] = useState(null);
@@ -682,6 +683,7 @@ try {
   };
 const fetchPharmaciesDisponibles = async (ordonnanceId) => {
   if (!ordonnanceId) return;
+  setOrdonnanceForPharmacie(ordonnanceId);
 
   try {
     setLoadingPharmaciesDisponibles(true);
@@ -720,12 +722,17 @@ console.log(
   }
 };
 const handleDemandePreparation = async (pharmacieId) => {
+  const ordonnanceId = ordonnanceForPharmacie || selectedOrdonnance?.id;
+  if (!ordonnanceId) {
+    alert("Aucune ordonnance sélectionnée.");
+    return;
+  }
 try {
   await axios.post(
     `${API_URL}/demandes-pharmacie`,
     {
       pharmacie_id: pharmacieId,
-      ordonnance_id: selectedOrdonnance.id,
+      ordonnance_id: ordonnanceForPharmacie || selectedOrdonnance?.id,
     },
     {
       withCredentials: true,
@@ -3410,8 +3417,8 @@ rendezVous.map((rdv) => {
               : null,
           }}
           patient={{
-            nom: selectedOrdonnance.patient?.user?.nom || selectedOrdonnance.patient?.nom,
-            prenom: selectedOrdonnance.patient?.user?.prenom || selectedOrdonnance.patient?.prenom,
+            nom: selectedOrdonnance.patient?.user?.nom || selectedOrdonnance.patient?.nom || JSON.parse(sessionStorage.getItem("user") || localStorage.getItem("user") || "{}").nom,
+            prenom: selectedOrdonnance.patient?.user?.prenom || selectedOrdonnance.patient?.prenom || JSON.parse(sessionStorage.getItem("user") || localStorage.getItem("user") || "{}").prenom,
             age: null,
           }}
           ordonnance={{

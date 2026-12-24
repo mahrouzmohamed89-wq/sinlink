@@ -383,6 +383,7 @@ public function ordonnances(Request $request)
     $ordonnances = $patient->ordonnances()
         ->with([
             'medecin.user',
+            'patient.user',
             'lignes.medicament'
         ])
         ->latest('date_prescription')

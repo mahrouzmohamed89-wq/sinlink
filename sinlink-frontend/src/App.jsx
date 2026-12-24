@@ -17,6 +17,7 @@ import OrdonnancePage from "./pages/OrdonnancePage"
 import PharmacienDashboard from "./pages/Pharmacien/Pharmaciendashboard"
 import About from "./pages/About"
 import PageTransition from "./components/PageTransition"
+import AIAssistant from "./components/AIAssistant"
 
 function App() {
   return (
@@ -96,6 +97,7 @@ function App() {
 
       </Routes>
       </PageTransition>
+      <AIAssistant />
     </BrowserRouter>
   )
 }

@@ -138,6 +138,12 @@ Route::post(
     [PatientRegisterController::class, 'register']
 );
 
+// AI assistant (xAI / Grok)
+Route::post(
+    '/ai/chat',
+    [AiController::class, 'chat']
+);
+
 
 // =========================================================
 // MEDECINS

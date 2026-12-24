@@ -1967,6 +1967,7 @@ function MedecinDashboard() {
       });
 
       setOrdonnanceStep("sent");
+      window.alert(t.ordonnanceSavedTitle);
       fetchOrdonnances();
     } catch (error) {
       console.error(
@@ -2068,6 +2069,19 @@ function MedecinDashboard() {
       ? buildDocumentUrl(medecinProfile.cachet_path)
       : null,
   });
+
+  const getMedecinDocForOrdonnance = (ordo) => {
+    const base = getMedecinDoc();
+    return {
+      ...base,
+      signature: ordo?.signature_snapshot_path
+        ? buildDocumentUrl(ordo.signature_snapshot_path)
+        : base.signature,
+      cachet: ordo?.cachet_snapshot_path
+        ? buildDocumentUrl(ordo.cachet_snapshot_path)
+        : base.cachet,
+    };
+  };
 
   // Ordonnance venant du backend (liste / bouton "Voir")
   const getOrdonnanceDocData = (ordo) => {
@@ -3794,7 +3808,7 @@ function MedecinDashboard() {
             {/* ===== APERÇU DE L'ORDONNANCE (modèle eSiha) ===== */}
             {savedOrdonnance && (
               <OrdonnanceDocument
-                medecin={getMedecinDoc()}
+                medecin={getMedecinDocForOrdonnance(savedOrdonnance)}
                 patient={{
                   nom: selectedPatient?.nom || savedOrdonnance.patient?.user?.nom,
                   prenom:
@@ -4305,7 +4319,7 @@ function MedecinDashboard() {
               const doc = getOrdonnanceDocData(showOrdonnanceViewModal);
               return (
                 <OrdonnanceDocument
-                  medecin={getMedecinDoc()}
+                  medecin={getMedecinDocForOrdonnance(showOrdonnanceViewModal)}
                   patient={doc.patient}
                   ordonnance={doc.ordonnance}
                 />

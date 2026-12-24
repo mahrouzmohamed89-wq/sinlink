@@ -228,6 +228,7 @@ $demande = DemandePharmacie::where('patient_id', $patient->id)
         })
        
         ->values();
+$pharmaciesOrig = $pharmacies;
 $pharmaciesData = $pharmacies->map(function ($pharmacie) {
     return [
         'id' => $pharmacie['id'],
@@ -302,13 +303,26 @@ $recommendedIds = collect(
     ->unique()
     ->values();
 
-$pharmacies = $recommendedIds
-    ->map(function ($id) use ($pharmacies) {
-        return $pharmacies->firstWhere('id', $id);
-    })
-    ->filter()
-    ->take(2)
-    ->values();
+if ($recommendedIds->isEmpty()) {
+    // IA indisponible : on garde les pharmacies filtrées
+    $pharmacies = $pharmaciesOrig
+        ->sortByDesc('medicaments_disponibles')
+        ->values();
+} else {
+    $pharmacies = $recommendedIds
+        ->map(function ($id) use ($pharmaciesOrig) {
+            return $pharmaciesOrig->firstWhere('id', $id);
+        })
+        ->filter()
+        ->take(2)
+        ->values();
+
+    if ($pharmacies->isEmpty()) {
+        $pharmacies = $pharmaciesOrig
+            ->sortByDesc('medicaments_disponibles')
+            ->values();
+    }
+}
 
     return response()->json([
         'ordonnance_id' => $ordonnance->id,

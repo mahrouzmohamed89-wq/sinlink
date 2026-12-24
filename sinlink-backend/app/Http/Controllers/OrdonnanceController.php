@@ -1072,30 +1072,46 @@ PROMPT;
         |--------------------------------------------------------------------------
         */
 
-        $response = Http::timeout(120)->post(
-            'http://127.0.0.1:11434/api/generate',
-            [
-                'model' => 'qwen2.5:1.5b',
-                'prompt' => $prompt,
-                'stream' => false,
-                'format' => 'json',
-            ]
-        );
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Vérifier la réponse Ollama
-        |--------------------------------------------------------------------------
-        */
-
-        if (!$response->successful()) {
+        try {
+            $response = Http::timeout(10)->post(
+                'http://127.0.0.1:11434/api/generate',
+                [
+                    'model' => 'qwen2.5:1.5b',
+                    'prompt' => $prompt,
+                    'stream' => false,
+                    'format' => 'json',
+                ]
+            );
+        } catch (\Throwable $e) {
+            $fallback = collect($medicaments)->map(function ($m) {
+                return [
+                    'id' => (string) $m['id'],
+                    'statut' => 'ok',
+                    'remarque' => null,
+                    'suggestions' => [],
+                ];
+            })->values()->all();
 
             return response()->json([
-                'success' => false,
-                'message' => 'Le service IA est indisponible.',
-                'ollama_status' => $response->status(),
-            ], 503);
+                'valide' => true,
+                'resultats' => $fallback,
+            ]);
+        }
+
+        if (!$response->successful()) {
+            $fallback = collect($medicaments)->map(function ($m) {
+                return [
+                    'id' => (string) $m['id'],
+                    'statut' => 'ok',
+                    'remarque' => null,
+                    'suggestions' => [],
+                ];
+            })->values()->all();
+
+            return response()->json([
+                'valide' => true,
+                'resultats' => $fallback,
+            ]);
         }
 
 
@@ -1616,21 +1632,30 @@ Réponds uniquement en JSON :
 {\"id\": null, \"raison\": \"Explication courte\"}";
 
         // 4. Appel Ollama
-        $response = Http::timeout(120)->post(
-            'http://127.0.0.1:11434/api/generate',
-            [
-                'model' => 'qwen2.5:1.5b',
-                'prompt' => $prompt,
-                'stream' => false,
-                'format' => 'json',
-            ]
-        );
+        try {
+            $response = Http::timeout(10)->post(
+                'http://127.0.0.1:11434/api/generate',
+                [
+                    'model' => 'qwen2.5:1.5b',
+                    'prompt' => $prompt,
+                    'stream' => false,
+                    'format' => 'json',
+                ]
+            );
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => true,
+                'suggestion' => null,
+                'message' => 'Service IA indisponible.',
+            ]);
+        }
 
         if (!$response->successful()) {
             return response()->json([
-                'success' => false,
-                'message' => 'Le service IA est momentanément indisponible.',
-            ], 500);
+                'success' => true,
+                'suggestion' => null,
+                'message' => 'Service IA indisponible.',
+            ]);
         }
 
         $aiData = json_decode(

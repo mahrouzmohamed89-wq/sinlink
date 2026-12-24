@@ -3,7 +3,7 @@ FROM php:8.2-cli
 WORKDIR /var/www/html
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    git unzip libzip-dev libpng-dev libonig-dev libxml2-dev sqlite3 \
+    git unzip libzip-dev libpng-dev libonig-dev libxml2-dev libsqlite3-dev \
     && docker-php-ext-install pdo pdo_sqlite mbstring zip gd \
     && rm -rf /var/lib/apt/lists/*
 

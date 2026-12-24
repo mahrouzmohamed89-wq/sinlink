@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
+import OrdonnanceDocument from "../medecin/OrdonnanceDocument";
 
 import {
   LayoutDashboard,
@@ -3388,69 +3389,57 @@ rendezVous.map((rdv) => {
       </div>
 
       <div className="pdf-container">
-        <div className="ordonnance-detail">
-          <h3>{t.medicaments}</h3>
+        <OrdonnanceDocument
+          medecin={{
+            name: selectedOrdonnance.medecin?.user
+              ? `${selectedOrdonnance.medecin.user.prenom || ""} ${selectedOrdonnance.medecin.user.nom || ""}`.trim()
+              : "Médecin",
+            specialite: selectedOrdonnance.medecin?.specialite,
+            adresse: selectedOrdonnance.medecin?.adresse_clinique || selectedOrdonnance.medecin?.user?.adresse,
+            telephone: selectedOrdonnance.medecin?.telephone_professionnel || selectedOrdonnance.medecin?.user?.telephone,
+            email: selectedOrdonnance.medecin?.user?.email,
+            signature: selectedOrdonnance.signature_snapshot_path
+              ? buildDocumentUrl(selectedOrdonnance.signature_snapshot_path)
+              : selectedOrdonnance.medecin?.signature_path
+              ? buildDocumentUrl(selectedOrdonnance.medecin.signature_path)
+              : null,
+            cachet: selectedOrdonnance.cachet_snapshot_path
+              ? buildDocumentUrl(selectedOrdonnance.cachet_snapshot_path)
+              : selectedOrdonnance.medecin?.cachet_path
+              ? buildDocumentUrl(selectedOrdonnance.medecin.cachet_path)
+              : null,
+          }}
+          patient={{
+            nom: selectedOrdonnance.patient?.user?.nom || selectedOrdonnance.patient?.nom,
+            prenom: selectedOrdonnance.patient?.user?.prenom || selectedOrdonnance.patient?.prenom,
+            age: null,
+          }}
+          ordonnance={{
+            code: selectedOrdonnance.code_ordonnance,
+            date: selectedOrdonnance.date_prescription,
+            lignes: (selectedOrdonnance.lignes || []).map((l) => ({
+              nom: l.medicament?.nom,
+              dosage: l.medicament?.dosage,
+              forme: l.medicament?.forme,
+              posologie: l.frequence,
+              duree: l.duree,
+              nombre_boites: l.nombre_boites,
+            })),
+          }}
+        />
 
-        {Array.isArray(selectedOrdonnance.lignes) &&
-selectedOrdonnance.lignes.length > 0 ? (
-  <>
-    <ul>
-      {selectedOrdonnance.lignes.map((ligne) => (
-    
-<li key={ligne.id}>
-  <strong>
-    {ligne.medicament?.nom || "Médicament"}
-  </strong>
-
-  <br />
-
-  Dosage : {ligne.medicament?.dosage || "—"}
-
-  <br />
-
-  Forme : {ligne.medicament?.forme || "—"}
-
-  <br />
-
-  Posologie : {ligne.frequence || "—"}
-
-  <br />
-
-  Durée : {ligne.duree || "—"}
-
-  <br />
-
-  Nombre de boîtes :{" "}
-  {ligne.nombre_boites || "—"}
-</li>
-
-
-      ))}
-    </ul>
-
-    <div style={{ marginTop: "20px" }}>
-      <button
-        className="primary-modal-button"
-        onClick={() =>
-          fetchPharmaciesDisponibles(selectedOrdonnance.id)
-        }
-        disabled={loadingPharmaciesDisponibles}
-      >
-        {loadingPharmaciesDisponibles
-          ? "Recherche..."
-          : "Voir les pharmacies disponibles"}
-      </button>
-    </div>
-
-  </>
-
-            
-          ) : (
-            <div className="empty-page">
-              <FileText size={50} />
-              <p>Aucun médicament dans cette ordonnance.</p>
-            </div>
-          )}
+        <div style={{ marginTop: "20px" }}>
+          <button
+            className="primary-modal-button"
+            onClick={() =>
+              fetchPharmaciesDisponibles(selectedOrdonnance.id)
+            }
+            disabled={loadingPharmaciesDisponibles}
+          >
+            {loadingPharmaciesDisponibles
+              ? "Recherche..."
+              : "Voir les pharmacies disponibles"}
+          </button>
         </div>
       </div>
     </div>

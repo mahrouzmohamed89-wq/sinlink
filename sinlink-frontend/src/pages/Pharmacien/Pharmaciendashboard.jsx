@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import OrdonnanceDocument from "../medecin/OrdonnanceDocument";
 import axios from "axios";
 
 import {
@@ -2881,136 +2882,45 @@ onClick={async () => {
         {showOrdonnanceViewModal.code_ordonnance || "Ordonnance"}
       </p>
 
-      {/* ================= INFORMATIONS ================= */}
-      <div className="profile-details">
-        <div>
-          <span>{t.patientName}</span>
-          <strong>
-            {showOrdonnanceViewModal.patient?.user?.prenom ||
-              showOrdonnanceViewModal.patient?.prenom ||
-              ""}{" "}
-            {showOrdonnanceViewModal.patient?.user?.nom ||
-              showOrdonnanceViewModal.patient?.nom ||
-              ""}
-          </strong>
-        </div>
-
-        <div>
-          <span>{t.medecinName}</span>
-          <strong>
-            Dr.{" "}
-            {showOrdonnanceViewModal.medecin?.user?.prenom ||
-              showOrdonnanceViewModal.medecin?.prenom ||
-              ""}{" "}
-            {showOrdonnanceViewModal.medecin?.user?.nom ||
-              showOrdonnanceViewModal.medecin?.nom ||
-              ""}
-          </strong>
-        </div>
-
-        <div>
-          <span>{t.date}</span>
-          <strong>
-            {showOrdonnanceViewModal.date_prescription
-              ? new Date(
-                  showOrdonnanceViewModal.date_prescription
-                ).toLocaleDateString("fr-FR")
-              : showOrdonnanceViewModal.created_at
-              ? new Date(
-                  showOrdonnanceViewModal.created_at
-                ).toLocaleDateString("fr-FR")
-              : "—"}
-          </strong>
-        </div>
-      </div>
-
-      {/* ================= MEDICAMENTS ================= */}
-      <div style={{ marginTop: 20 }}>
-        <h3>{t.medicament}</h3>
-
-        {Array.isArray(showOrdonnanceViewModal.lignes) &&
-        showOrdonnanceViewModal.lignes.length > 0 ? (
-          <div className="med-rows">
-            {showOrdonnanceViewModal.lignes.map((ligne, index) => (
-              <div
-                className="med-row"
-                key={ligne.id || index}
-              >
-                <div className="med-row-header">
-                  <strong>
-                    {t.medicament} {index + 1}
-                  </strong>
-                </div>
-
-                <div className="med-row-grid">
-
-                  <div className="form-group">
-                    <label>{t.medicamentName}</label>
-                    <input
-                      type="text"
-                      value={ligne.medicament?.nom || ""}
-                      readOnly
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>{t.dosage}</label>
-                    <input
-                      type="text"
-                      value={ligne.medicament?.dosage || ""}
-                      readOnly
-                    />
-                  </div>
-              
-<div className="form-group">
-  <label>Forme</label>
-  <input
-    type="text"
-    value={ligne.medicament?.forme || ""}
-    readOnly
-  />
-</div>
-
-
-
-                  <div className="form-group">
-                    <label>Posologie</label>
-                    <input
-                      type="text"
-                      value={ligne.frequence || ""}
-                      readOnly
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>Durée</label>
-                    <input
-                      type="text"
-                      value={ligne.duree || ""}
-                      readOnly
-                    />
-                  </div>
-
-                </div>
-
-                <div className="form-group">
-                  <label>Nombre de boîtes</label>
-                  <input
-                    type="text"
-                    value={ligne.nombre_boites || 1}
-                    readOnly
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="empty-page">
-            <FileText size={35} />
-            <p>Aucun médicament trouvé.</p>
-          </div>
-        )}
-      </div>
+      {/* ================= ORDONNANCE (format professionnel) ================= */}
+      <OrdonnanceDocument
+        medecin={{
+          name: showOrdonnanceViewModal.medecin?.user
+            ? `${showOrdonnanceViewModal.medecin.user.prenom || ""} ${showOrdonnanceViewModal.medecin.user.nom || ""}`.trim()
+            : showOrdonnanceViewModal.medecin?.nom || "Médecin",
+          specialite: showOrdonnanceViewModal.medecin?.specialite,
+          adresse: showOrdonnanceViewModal.medecin?.adresse_clinique || showOrdonnanceViewModal.medecin?.user?.adresse,
+          telephone: showOrdonnanceViewModal.medecin?.telephone_professionnel || showOrdonnanceViewModal.medecin?.user?.telephone,
+          email: showOrdonnanceViewModal.medecin?.user?.email,
+          signature: showOrdonnanceViewModal.signature_snapshot_path
+            ? buildDocumentUrl(showOrdonnanceViewModal.signature_snapshot_path)
+            : showOrdonnanceViewModal.medecin?.signature_path
+            ? buildDocumentUrl(showOrdonnanceViewModal.medecin.signature_path)
+            : null,
+          cachet: showOrdonnanceViewModal.cachet_snapshot_path
+            ? buildDocumentUrl(showOrdonnanceViewModal.cachet_snapshot_path)
+            : showOrdonnanceViewModal.medecin?.cachet_path
+            ? buildDocumentUrl(showOrdonnanceViewModal.medecin.cachet_path)
+            : null,
+        }}
+        patient={{
+          nom: showOrdonnanceViewModal.patient?.user?.nom || showOrdonnanceViewModal.patient?.nom,
+          prenom: showOrdonnanceViewModal.patient?.user?.prenom || showOrdonnanceViewModal.patient?.prenom,
+          age: null,
+        }}
+        ordonnance={{
+          code: showOrdonnanceViewModal.code_ordonnance,
+          date: showOrdonnanceViewModal.date_prescription || showOrdonnanceViewModal.created_at,
+          lignes: (showOrdonnanceViewModal.lignes || []).map((l) => ({
+            nom: l.medicament?.nom,
+            dosage: l.medicament?.dosage,
+            forme: l.medicament?.forme,
+            posologie: l.frequence,
+            duree: l.duree,
+            nombre_boites: l.nombre_boites,
+          })),
+        }}
+      />
 
       {/* ================= ACTIONS ================= */}
       <div className="modal-actions">

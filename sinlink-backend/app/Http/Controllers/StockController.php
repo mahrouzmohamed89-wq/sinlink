@@ -9,6 +9,18 @@ use App\Models\Medicament;
 use App\Models\Notification;
 class StockController extends Controller
 {
+    public function indexForPatient(string $pharmacieId)
+    {
+        $stocks = Stock::with(['medicament'])
+            ->where('pharmacie_id', $pharmacieId)
+            ->where('quantite', '>', 0)
+            ->get();
+
+        return response()->json([
+            'stocks' => $stocks,
+        ]);
+    }
+
     public function index(Request $request)
 {
     $user = $request->user();

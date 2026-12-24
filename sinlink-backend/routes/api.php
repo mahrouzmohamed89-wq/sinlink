@@ -324,6 +324,11 @@ Route::apiResource(
     StockController::class
 );
 
+Route::get(
+    '/pharmacies/{id}/stocks',
+    [StockController::class, 'indexForPatient']
+);
+
     // PHARMACIEN
 Route::get(
     '/pharmacien/profile',

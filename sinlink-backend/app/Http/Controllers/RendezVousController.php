@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\RendezVous;
 use App\Models\Notification;
+use App\Models\MedecinPatient;
 use Illuminate\Http\Request;
 
 class RendezVousController extends Controller
@@ -156,6 +157,12 @@ if ($demandeExistante) {
     'proposed_at' => now(),
 ]);
 
+        // Ajouter le patient à la liste du médecin dès l'acceptation
+        MedecinPatient::firstOrCreate([
+            'medecin_id' => $medecin->user_id,
+            'patient_id' => $rendezVous->patient_id,
+        ]);
+
         // Notification pour le patient
         $patient = $rendezVous->patient;
 
@@ -206,6 +213,12 @@ if ($demandeExistante) {
 
         $rendezVous->update([
             'statut' => 'CONFIRME',
+        ]);
+
+        // Ajouter le patient à la liste du médecin
+        MedecinPatient::firstOrCreate([
+            'medecin_id' => $rendezVous->medecin_id,
+            'patient_id' => $patient->id,
         ]);
 
         // Notification pour le médecin

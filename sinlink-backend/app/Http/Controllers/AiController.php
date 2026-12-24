@@ -20,7 +20,7 @@ class AiController extends Controller
         if ($groqKey) {
             $apiKey = $groqKey;
             $baseUrl = 'https://api.groq.com/openai/v1';
-            $defaultModel = 'llama-3.3-70b-versatile';
+            $defaultModel = 'llama-3.1-8b-instant';
         } elseif ($xaiKey) {
             $apiKey = $xaiKey;
             $baseUrl = 'https://api.x.ai/v1';

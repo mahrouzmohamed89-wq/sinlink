@@ -231,101 +231,16 @@ $demande = DemandePharmacie::where('patient_id', $patient->id)
         })
        
         ->values();
-$pharmaciesOrig = $pharmacies;
-$pharmaciesData = $pharmacies->map(function ($pharmacie) {
-    return [
-        'id' => $pharmacie['id'],
-        'medicaments_disponibles' =>
-            $pharmacie['medicaments_disponibles'],
-        'total_medicaments' =>
-            $pharmacie['total_medicaments'],
-        'distance_km' =>
-            $pharmacie['distance_km'],
-    ];
-})->values()->toArray();
-
-try {
-
-    $response = Http::timeout(120)->post(
-        'http://localhost:11434/api/chat',
-        [
-            'model' => 'qwen2.5:1.5b',
-
-            'messages' => [
-                [
-                    'role' => 'system',
-                    'content' => "
-Tu es le système de recommandation de SinLink.
-
-Classe les pharmacies selon :
-1. Le nombre de médicaments disponibles.
-2. En cas d'égalité, la distance la plus courte.
-
-Retourne uniquement les IDs des pharmacies dans l'ordre de recommandation.
-
-IMPORTANT :
-- Utilise uniquement les IDs fournis.
-- Ne crée aucun ID.
-- Classe toutes les pharmacies.
-
-Données :
-" . json_encode(
-    $pharmaciesData,
-    JSON_UNESCAPED_UNICODE
-),
-                ],
-            ],
-
-            'stream' => false,
-
-            'options' => [
-                'temperature' => 0.1,
-                'num_predict' => 100,
-            ],
-        ]
-    );
-
-    $data = $response->json();
-
-    $recommendation = $data['message']['content'] ?? '';
-
-} catch (\Throwable $e) {
-
-    Log::error(
-        'AI PHARMACIE ERROR',
-        ['message' => $e->getMessage()]
-    );
-
-    $recommendation = '';
-}
-$recommendedIds = collect(
-    preg_split('/[\s,]+/', trim($recommendation))
-)
-    ->filter(fn ($id) => is_numeric($id))
-    ->map(fn ($id) => (int) $id)
-    ->unique()
-    ->values();
-
-if ($recommendedIds->isEmpty()) {
-    // IA indisponible : on garde les pharmacies filtrées
-    $pharmacies = $pharmaciesOrig
-        ->sortByDesc('medicaments_disponibles')
-        ->values();
-} else {
-    $pharmacies = $recommendedIds
-        ->map(function ($id) use ($pharmaciesOrig) {
-            return $pharmaciesOrig->firstWhere('id', $id);
-        })
-        ->filter()
-        ->take(2)
-        ->values();
-
-    if ($pharmacies->isEmpty()) {
-        $pharmacies = $pharmaciesOrig
-            ->sortByDesc('medicaments_disponibles')
-            ->values();
+$pharmacies = $pharmacies->sort(function ($a, $b) {
+    if ($b['medicaments_disponibles'] !== $a['medicaments_disponibles']) {
+        return $b['medicaments_disponibles'] <=> $a['medicaments_disponibles'];
     }
-}
+
+    $da = $a['distance_km'] ?? 999999;
+    $db = $b['distance_km'] ?? 999999;
+
+    return $da <=> $db;
+})->values();
 
     return response()->json([
         'ordonnance_id' => $ordonnance->id,

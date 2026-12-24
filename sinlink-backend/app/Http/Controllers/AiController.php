@@ -14,8 +14,18 @@ class AiController extends Controller
             'history' => 'nullable|array',
         ]);
 
-        $apiKey = env('XAI_API_KEY');
-        if (!$apiKey) {
+        $groqKey = env('GROQ_API_KEY');
+        $xaiKey = env('XAI_API_KEY');
+
+        if ($groqKey) {
+            $apiKey = $groqKey;
+            $baseUrl = 'https://api.groq.com/openai/v1';
+            $defaultModel = 'llama-3.3-70b-versatile';
+        } elseif ($xaiKey) {
+            $apiKey = $xaiKey;
+            $baseUrl = 'https://api.x.ai/v1';
+            $defaultModel = 'grok-3-mini';
+        } else {
             return response()->json([
                 'success' => false,
                 'message' => 'AI service not configured.',
@@ -24,7 +34,7 @@ class AiController extends Controller
 
         $client = OpenAI::factory()
             ->withApiKey($apiKey)
-            ->withBaseUri('https://api.x.ai/v1')
+            ->withBaseUri($baseUrl)
             ->make();
 
         $messages = [
@@ -41,7 +51,7 @@ class AiController extends Controller
 
         try {
             $response = $client->chat()->create([
-                'model' => env('XAI_MODEL', 'grok-3-mini'),
+                'model' => env('GROQ_MODEL', env('XAI_MODEL', $defaultModel)),
                 'messages' => $messages,
                 'temperature' => 0.7,
                 'max_tokens' => 500,

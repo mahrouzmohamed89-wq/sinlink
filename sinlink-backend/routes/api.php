@@ -138,6 +138,13 @@ Route::post(
     [PatientRegisterController::class, 'register']
 );
 
+Route::get('/debug-cors', function () {
+    return response()->json([
+        'origins' => config('cors.allowed_origins'),
+        'paths' => config('cors.paths'),
+    ]);
+});
+
 
 // =========================================================
 // MEDECINS

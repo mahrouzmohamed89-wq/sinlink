@@ -1,10 +1,23 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-export default function Map3D({ center = [35.3713, 1.3217], zoom = 15, height = 360, onMapClick, marker, markerHtml, target }) {
+function normalizeMarkers(marker, markerHtml, markers) {
+  const list = [];
+  if (marker) list.push({ lat: marker[0], lng: marker[1], html: markerHtml || "📍", popup: null });
+  if (Array.isArray(markers)) {
+    markers.forEach((m) => {
+      if (m && m.lat != null && m.lng != null) {
+        list.push({ lat: m.lat, lng: m.lng, html: m.html || "📍", popup: m.popup || null });
+      }
+    });
+  }
+  return list;
+}
+
+export default function Map3D({ center = [35.3713, 1.3217], zoom = 15, height = 360, onMapClick, marker, markerHtml, markers, target }) {
   const idRef = useRef("map3d-" + Math.random().toString(36).slice(2, 10));
   const containerRef = useRef(null);
   const mapRef = useRef(null);
-  const markerRef = useRef(null);
+  const markersRef = useRef([]);
   const clickRef = useRef(onMapClick);
   clickRef.current = onMapClick;
 
@@ -17,26 +30,27 @@ export default function Map3D({ center = [35.3713, 1.3217], zoom = 15, height = 
       if (clickRef.current) clickRef.current([e.latlng.lat, e.latlng.lng]);
     });
 
-    if (marker) {
-      const m = window.Ana3D.marker(marker, {
+    const list = normalizeMarkers(marker, markerHtml, markers);
+    list.forEach((m) => {
+      const mk = window.Ana3D.marker([m.lat, m.lng], {
         icon: window.Ana3D.divIcon({
-          html: markerHtml || "📍",
+          html: m.html,
           iconSize: [32, 32],
           iconAnchor: [16, 32],
         }),
       });
-      m.addTo(map);
-      markerRef.current = m;
-    }
+      if (m.popup) mk.bindPopup(m.popup);
+      mk.addTo(map);
+      markersRef.current.push(mk);
+    });
 
-    // resize after layout
     setTimeout(() => { try { map.invalidateSize(); } catch (e) {} }, 300);
 
     return () => {
-      try { if (markerRef.current) markerRef.current.remove(); } catch (e) {}
+      markersRef.current.forEach((mk) => { try { mk.remove(); } catch (e) {} });
+      markersRef.current = [];
       try { map.gl.remove(); } catch (e) {}
       mapRef.current = null;
-      markerRef.current = null;
     };
   }, []);
 
@@ -44,27 +58,29 @@ export default function Map3D({ center = [35.3713, 1.3217], zoom = 15, height = 
   useEffect(() => {
     if (!mapRef.current || !target) return;
     try {
-      mapRef.current.flyTo(target, target[2] || zoom);
+      mapRef.current.flyTo([target.lat || target[0], target.lng || target[1]], target.zoom || target[2] || zoom);
     } catch (e) {}
   }, [target]);
 
-  // update marker position
+  // update markers
   useEffect(() => {
     if (!mapRef.current) return;
-    if (markerRef.current) {
-      markerRef.current.setLatLng(marker);
-    } else if (marker) {
-      const m = window.Ana3D.marker(marker, {
+    markersRef.current.forEach((mk) => { try { mk.remove(); } catch (e) {} });
+    markersRef.current = [];
+    const list = normalizeMarkers(marker, markerHtml, markers);
+    list.forEach((m) => {
+      const mk = window.Ana3D.marker([m.lat, m.lng], {
         icon: window.Ana3D.divIcon({
-          html: markerHtml || "📍",
+          html: m.html,
           iconSize: [32, 32],
           iconAnchor: [16, 32],
         }),
       });
-      m.addTo(mapRef.current);
-      markerRef.current = m;
-    }
-  }, [marker]);
+      if (m.popup) mk.bindPopup(m.popup);
+      mk.addTo(mapRef.current);
+      markersRef.current.push(mk);
+    });
+  }, [marker, markers]);
 
   return (
     <div

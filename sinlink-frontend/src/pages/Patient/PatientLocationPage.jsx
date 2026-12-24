@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import Map3D from "../../components/Map3D";
 import {
   MapContainer,
   TileLayer,
@@ -524,82 +525,37 @@ function PatientLocationPage({ language = "fr", onSaved }) {
           </div>
 
           <div className="pl-map">
-            <MapContainer
+            <Map3D
               center={[center.lat, center.lng]}
               zoom={center.zoom || 13}
-              scrollWheelZoom
-              className="pl-leaflet"
-              attributionControl
-            >
-              <TileLayer
-                key={tileIdx}
-                url={source.url}
-                attribution={source.options.attribution}
-                maxZoom={source.options.maxZoom}
-                subdomains={source.options.subdomains || "abc"}
-                eventHandlers={{ tileerror: handleTileError }}
-              />
-              <MapResize />
-              <MapReady onReady={(m) => (mapRef.current = m)} />
-              <MapClickHandler
-                onPick={(pos) =>
-                  applyPosition(
-                    {
-                      lat: Number(pos.lat.toFixed(6)),
-                      lng: Number(pos.lng.toFixed(6)),
-                    },
-                    { zoom: 16, save: true, fly: false }
-                  )
-                }
-              />
-              <MapFocus target={focus} />
-
-              {position && (
-                <Marker
-                  position={[position.lat, position.lng]}
-                  icon={patientMarkerIcon}
-                  draggable
-                  eventHandlers={{
-                    dragend: (e) => {
-                      const ll = e.target.getLatLng();
-                      applyPosition(
-                        {
-                          lat: Number(ll.lat.toFixed(6)),
-                          lng: Number(ll.lng.toFixed(6)),
-                        },
-                        { zoom: 16, save: true, fly: false }
-                      );
-                    },
-                  }}
-                >
-                  <Popup>
-                    <strong>{t.myPosition}</strong>
-                    <br />
-                    {position.lat.toFixed(5)}, {position.lng.toFixed(5)}
-                  </Popup>
-                </Marker>
-              )}
-
-              {nearby.map((ph) => (
-                <Marker
-                  key={ph.id}
-                  position={[ph.lat, ph.lng]}
-                  icon={pharmacyMarkerIcon}
-                >
-                  <Popup>
-                    <strong>{ph.nom}</strong>
-                    <br />
-                    {ph.adresse || ""}
-                    {ph.dist != null ? (
-                      <>
-                        <br />
-                        {ph.dist.toFixed(1)} {t.km}
-                      </>
-                    ) : null}
-                  </Popup>
-                </Marker>
-              ))}
-            </MapContainer>
+              height={420}
+              target={focus}
+              onMapClick={(pos) =>
+                applyPosition(
+                  {
+                    lat: Number(pos[0].toFixed(6)),
+                    lng: Number(pos[1].toFixed(6)),
+                  },
+                  { zoom: 16, save: true, fly: false }
+                )
+              }
+              markers={[
+                ...(position
+                  ? [{
+                      lat: position.lat,
+                      lng: position.lng,
+                      html: "<div style='font-size:22px'>📍</div>",
+                      popup: `<strong>${t.myPosition}</strong><br/>${position.lat.toFixed(5)}, ${position.lng.toFixed(5)}`,
+                    }]
+                  : []),
+                ...nearby.map((ph) => ({
+                  lat: ph.lat,
+                  lng: ph.lng,
+                  html: "<div style='font-size:22px'>💊</div>",
+                  popup: `<strong>${ph.nom}</strong><br/>${ph.adresse || ""}${ph.dist != null ? `<br/>${ph.dist.toFixed(1)} ${t.km}` : ""}`,
+                })),
+              ]}
+            />
 
             <div className="pl-map-hint">
               <MapPin size={14} />

@@ -144,6 +144,7 @@ Route::get('/debug-cors', function (Illuminate\Http\Request $request) {
         'paths' => config('cors.paths'),
         'origin' => $request->header('Origin'),
         'host' => $request->getHost(),
+        'bootstrap' => file_get_contents(base_path('bootstrap/app.php')),
     ]);
 });
 
